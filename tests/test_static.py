@@ -45,6 +45,27 @@ def test_all_languages_have_the_same_keys_and_placeholders() -> None:
             assert other[key].strip(), (lang, key)
 
 
+# The URL pattern of Home Assistant's hassfest (script/hassfest/translations.py):
+# translation strings must not contain URLs; they are passed as placeholders.
+RE_URL = re.compile(
+    r"(((ftp|ftps|scp|http|https|mqtt|mqtts|socket|socks5):\/\/|www\.)"
+    r"[a-z0-9]+([\-\.]{1}[a-z0-9]+)*\.[a-z]{2,5}(:[0-9]{1,5})?(\/.*)?)",
+    re.IGNORECASE,
+)
+
+
+def test_no_urls_in_translation_strings() -> None:
+    for name in ("strings.json", "translations/en.json", "translations/fr.json", "translations/ar.json"):
+        found = [(key, text) for key, text in flatten(load(name)) if RE_URL.search(text)]
+        assert found == [], (name, found)
+    # the placeholders of the URL field are provided by the config flow
+    source = (COMPONENT / "config_flow.py").read_text()
+    text = dict(flatten(load("strings.json")))["config.step.user.data_description.url"]
+    for placeholder in PLACEHOLDER.findall(text):
+        assert f'"{placeholder}":' in source, placeholder
+    assert "description_placeholders=URL_EXAMPLES" in source
+
+
 def test_every_translation_key_in_code_exists() -> None:
     entity = load("strings.json")["entity"]
     for desc in SENSORS:
