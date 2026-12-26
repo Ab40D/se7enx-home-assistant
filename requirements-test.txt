@@ -1,0 +1,6 @@
+# Test requirements for the SE7ENX Home Assistant integration.
+# 0.13.109 pins Home Assistant 2024.3.3, the newest release installable on
+# Python 3.11. Newer Home Assistant releases need Python 3.12+ (see README).
+pytest-homeassistant-custom-component==0.13.109
+# Home Assistant 2024.3's HTTP stack imports acme, which needs josepy 1.x.
+josepy<2
